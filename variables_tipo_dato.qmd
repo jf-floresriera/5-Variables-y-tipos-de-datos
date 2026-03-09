@@ -1,0 +1,145 @@
+---
+title: "Variables y tipos de datos"
+author: "jfloresr@unal.edu.co"
+date: 2026-03-03
+format:
+  html:
+    toc: true
+    number-sections: true
+    theme: cosmo
+  pdf:
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    documentclass: scrreprt
+    geometry:
+      - top=25mm
+      - left=25mm
+      - right=25mm
+      - bottom=25mm
+---
+
+# Introducción
+
+En este documento desarrollo los ejercicios 5.12 del módulo Variables y tipos de datos aplicados a programación espacial. A partir de un caso de una estación de monitoreo ambiental y de la limpieza de nombres de áreas protegidas, trabajo con asignación de variables, estructuras de datos básicas y operaciones con cadenas de texto en Python. El objetivo es mostrar cómo decisiones aparentemente simples (como elegir el tipo de dato correcto, usar índices adecuados o estandarizar textos) impactan directamente la calidad de los metadatos y la confiabilidad de los análisis SIG. A lo largo del informe se presentan los fragmentos de código, los resultados obtenidos y una reflexión final sobre índices base 0 vs base 1, la importancia de la limpieza previa a los joins y el papel de las triples comillas en la documentación de código.
+
+# Ejercicio 1: Asignación de variables y operaciones básicas
+
+Contexto: Formas parte del equipo SIG de una corporación autónoma regional y necesitas estructurar los metadatos de una nueva estación de monitoreo ambiental antes de ingresarla a la base de datos espacial.
+
+Instrucciones de código:
+
+Crea una colección (lista o vector) llamada altitudes_fincas que contenga los siguientes valores numéricos: 1350, 1750, 1900, 2300, 1600, 2100.
+
+Inicializa dos contadores en cero: conteo_especial y conteo_tradicional.
+
+Inicializa dos colecciones vacías (listas o vectores) llamadas fincas_especiales y fincas_tradicionales.
+
+Construye un ciclo for que recorra uno a uno los valores de altitudes_fincas.
+
+Dentro del ciclo, utiliza una declaración if - else con operadores lógicos (AND) para evaluar cada altitud:
+
+Si la altitud es mayor o igual a 1700 Y menor o igual a 2200, agrega la altitud a la colección fincas_especiales y suma 1 al conteo_especial.
+De lo contrario, agrégala a la colección fincas_tradicionales y suma 1 al conteo_tradicional.
+Fuera del ciclo, imprime un reporte final que muestre cuántas fincas son aptas para café de especialidad y cuántas para café tradicional, mostrando además los valores guardados en ambas colecciones.
+
+
+```{python}
+# Ejercicio 1: Asignación de variables y operaciones básicas
+
+# 1) Variables en snake_case
+nombre_estacion = "Páramo de Santurbán"
+latitud = 7.2514
+longitud = -72.9069
+elevacion_metros = 3350
+esta_activa = True  # bool en Python
+
+# 2) Colección con [Lat, Lon]
+coordenadas = [latitud, longitud]
+
+# 3) Diccionario de metadatos
+metadatos_estacion = {
+    "nombre": nombre_estacion,
+    "coordenadas": coordenadas,
+    "elevacion_metros": elevacion_metros,
+    "esta_activa": esta_activa,
+}
+
+# 4) Extraer la longitud desde la colección dentro del diccionario
+# Python es base 0: índice 0 = latitud, índice 1 = longitud
+longitud_extraida = metadatos_estacion["coordenadas"][1]
+
+# 5) Actualizar elevación (+12.5 m)
+metadatos_estacion["elevacion_metros"] += 12.5
+
+# 6) Mensaje con interpolación
+mensaje = (
+    f"La estación {metadatos_estacion['nombre']} se encuentra operativa "
+    f"en la longitud {longitud_extraida} "
+    f"a una altura actualizada de {metadatos_estacion['elevacion_metros']} msnm."
+)
+
+print(mensaje)
+```  
+
+# Ejercicio 2: Trabajando con strings
+Contexto: Has recibido una tabla de Excel con la toponimia de áreas protegidas de Colombia capturada manualmente por diferentes operarios. Los textos están sucios y, si intentas hacer un cruce espacial (Spatial Join) con la capa oficial del IGAC, el software arrojará errores de topología tabular.
+
+Instrucciones de código:
+
+Inicializa una variable con el siguiente texto crudo y problemático: registro_crudo = "   sAnTuaRio de fAuna Y flora iGuaQue   "
+Utiliza el método o función nativa de tu lenguaje (vista en la sección anterior) para eliminar los espacios en blanco accidentales al inicio y al final del texto.
+Usa el comando correspondiente para convertir el texto limpio a formato de Título (Title Case), estandarizando así las mayúsculas y minúsculas.
+Emplea la herramienta de reemplazo de texto para cambiar la letra ” Y ” por ” y ” (en minúscula), de modo que el conector gramatical sea correcto.
+Utiliza caracteres de escape (`\n` y `\t`) para imprimir un pequeño reporte estructurado que muestre el antes y el después, similar a esto:
+Reporte de Limpieza Toponímica:
+    Registro Original: "   sAnTuaRio de fAuna Y flora iGuaQue   "
+    Registro Limpio: "Santuario De Fauna y Flora Iguaque"
+Estado: Listo para cruce espacial.
+
+
+```{python}
+# Ejercicio 2: Trabajando con strings
+
+# 1) Texto crudo
+registro_crudo = "   sAnTuaRio de fAuna Y flora iGuaQue   "
+
+# 2) Eliminar espacios al inicio y al final
+registro_limpio = registro_crudo.strip()
+
+# 3) Convertir a Title Case
+registro_titulo = registro_limpio.title()
+
+# 4) Reemplazar " Y " por " y "
+registro_final = registro_titulo.replace(" Y ", " y ")
+
+# 5) Reporte con caracteres de escape
+reporte = (
+    "Reporte de Limpieza Toponímica:\n"
+    f"\tRegistro Original: \"{registro_crudo}\"\n"
+    f"\tRegistro Limpio: \"{registro_final}\"\n"
+    "Estado: Listo para cruce espacial."
+)
+
+print(reporte)
+```   
+
+# Reflexiones y análisis
+
+## Sobre el Ejercicio 1: Índices e interpretación
+
+En Python, las colecciones como las listas utilizan indexación base 0, lo que significa que el primer elemento tiene índice 0, el segundo índice 1 y así sucesivamente. Por esa razón, para extraer la longitud de la lista [latitud, longitud] debo usar el índice 1, ya que el índice 0 corresponde a la latitud y el índice 1 al segundo valor, que es la longitud.
+
+Si intentara usar el índice 1 en un lenguaje base 1 como R para acceder al “primer” elemento, obtendría un resultado distinto al esperado: en R coordenadas[1] devuelve la latitud y coordenadas[2] la longitud. De forma análoga, si en Python usara el índice 2 en una lista de solo dos elementos, el intérprete lanzaría un IndexError porque estaría intentando acceder a una posición que no existe. Esta diferencia entre base 0 y base 1 es crítica al trabajar con coordenadas o metadatos espaciales.
+
+## Sobre el Ejercicio 2: Limpieza antes de Joins
+
+En geoprocesamiento con bases de datos relacionales, los cruces espaciales (Spatial Join) y las uniones de tablas (Join) dependen de que las claves de emparejamiento sean idénticas carácter por carácter. Si los nombres de municipios o áreas protegidas contienen espacios extra, diferencias de mayúsculas/minúsculas o errores de escritura, el motor de base de datos no encontrará coincidencias y el join fallará silenciosamente o generará registros sin emparejar.
+
+Por eso, aplicar métodos de limpieza como .strip() en Python o trimws() en R es un paso obligatorio antes de cualquier unión basada en texto. Estas funciones eliminan espacios accidentales y, combinadas con transformaciones como .upper() o .title(), permiten estandarizar los nombres de manera consistente. De este modo se reduce el riesgo de errores de topología tabular y se garantiza que las capas espaciales se integren correctamente.
+
+## Pregunta general: Triples comillas en Python vs Julia
+
+En Python, las triples comillas """ se usan principalmente para definir cadenas multilínea y, sobre todo, para crear docstrings, que son bloques de documentación asociados a módulos, funciones y clases. Aunque técnicamente son strings almacenadas en memoria, el intérprete y las herramientas de documentación las tratan como comentarios estructurados que describen el comportamiento del código.
+
+En Julia, las triples comillas también crean cadenas multilínea, pero no tienen el mismo estatus especial de docstring que en Python. Julia usa cadenas con comillas simples o triples principalmente para representar texto o bloques largos, y la documentación formal de funciones suele generarse con otras convenciones (por ejemplo, macros de documentación). En resumen, en Python las triples comillas están fuertemente ligadas a la documentación interna del código, mientras que en Julia su papel principal es representar texto multilínea.
